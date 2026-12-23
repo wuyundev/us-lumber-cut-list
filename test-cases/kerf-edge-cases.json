@@ -1,0 +1,48 @@
+[
+  {
+    "name": "kerf-trap-two-48-on-96",
+    "description": "Two 48 in pieces do NOT fit on one 96 in board once 1/8 in saw kerf is counted.",
+    "stockInches": [96],
+    "kerfInches": 0.125,
+    "trimPerEndInches": 0,
+    "parts": [{ "length": 48, "qty": 2 }],
+    "expectedBoards": 2
+  },
+  {
+    "name": "exact-fit-47.875-and-48-on-96",
+    "description": "47 7/8 in + 1/8 in kerf + 48 in equals exactly 96 in (1 board, 0 offcut).",
+    "stockInches": [96],
+    "kerfInches": 0.125,
+    "trimPerEndInches": 0,
+    "parts": [{ "length": 47.875, "qty": 1 }, { "length": 48, "qty": 1 }],
+    "expectedBoards": 1
+  },
+  {
+    "name": "end-trim-prevents-full-96-cut",
+    "description": "With 0.5 in end trim on each end, a 96 in board only yields 95 in usable length.",
+    "stockInches": [96, 120],
+    "kerfInches": 0.125,
+    "trimPerEndInches": 0.5,
+    "parts": [{ "length": 96, "qty": 1 }],
+    "expectedBoards": 1,
+    "expectedStockLengths": [120]
+  },
+  {
+    "name": "24-pieces-of-31.5-from-8ft",
+    "description": "24 cuts of 31.5 in from 8 ft boards with 1/8 in kerf pack 3 per board = 8 boards.",
+    "stockInches": [96],
+    "kerfInches": 0.125,
+    "trimPerEndInches": 0,
+    "parts": [{ "length": 31.5, "qty": 24 }],
+    "expectedBoards": 8
+  },
+  {
+    "name": "4x8-raised-bed-2x6-two-courses",
+    "description": "4x8 ft raised garden bed (2 courses of 2x6): four 96 in sides + four 45 in ends from 8 ft boards.",
+    "stockInches": [96],
+    "kerfInches": 0.125,
+    "trimPerEndInches": 0,
+    "parts": [{ "length": 96, "qty": 4 }, { "length": 45, "qty": 4 }],
+    "expectedBoards": 6
+  }
+]
