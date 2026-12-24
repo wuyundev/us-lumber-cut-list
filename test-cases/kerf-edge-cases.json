@@ -44,5 +44,24 @@
     "trimPerEndInches": 0,
     "parts": [{ "length": 96, "qty": 4 }, { "length": 45, "qty": 4 }],
     "expectedBoards": 6
+  },
+  {
+    "name": "3x7-raised-bed-2x6-two-courses-ps20",
+    "description": "3x7 ft (36x84 in) raised bed with 2x6 walls (actual thickness 1.5 in): short ends are 36 - 3 = 33 in (not 32 in). Four 84 in sides + four 33 in ends take 6 x 8 ft boards.",
+    "stockInches": [96],
+    "kerfInches": 0.125,
+    "trimPerEndInches": 0,
+    "parts": [{ "length": 84, "qty": 4 }, { "length": 33, "qty": 4 }],
+    "expectedBoards": 6
+  },
+  {
+    "name": "mixed-stock-8-10-12ft-kerf-saving",
+    "description": "Six 54 in pieces from 8/10/12 ft stock with 1/8 in kerf: three 10 ft (120 in) boards fit two 54 in pieces each (108.125 in <= 120 in), beating six 8 ft boards.",
+    "stockInches": [96, 120, 144],
+    "kerfInches": 0.125,
+    "trimPerEndInches": 0,
+    "parts": [{ "length": 54, "qty": 6 }],
+    "expectedBoards": 3,
+    "expectedStockLengths": [120, 120, 120]
   }
 ]
