@@ -17,23 +17,7 @@ const fmtIn = (ticks) => {
   return whole ? `${whole} ${rem / g}/${TICKS_PER_INCH / g}"` : `${rem / g}/${TICKS_PER_INCH / g}"`;
 };
 
-export function optimize({ stockInches, kerfInches = 0.125, trimPerEndInches = 0, parts }) {
-  const kerf = toTicks(kerfInches);
-  const trimTotal = toTicks(trimPerEndInches) * 2;
-  const stocks = [...new Set(stockInches.map(toTicks))].sort((a, b) => a - b);
-  const maxUsable = Math.max(...stocks) - trimTotal;
-
-  const pieces = [];
-  for (const p of parts) {
-    const len = toTicks(p.length);
-    if (len <= 0 || len > maxUsable) {
-      throw new Error(`Part length ${p.length}" exceeds usable stock length (${fmtIn(maxUsable)})`);
-    }
-    for (let i = 0; i < p.qty; i++) pieces.push(len);
-  }
-  pieces.sort((a, b) => b - a);
-
-  // Best-Fit Decreasing across available stock lengths, choosing the shortest stock that fits a new board.
+function packWithStrategy(pieces, stocks, kerf, trimTotal, openStock) {
   const boards = [];
   for (const piece of pieces) {
     let bestIdx = -1;
@@ -51,26 +35,53 @@ export function optimize({ stockInches, kerfInches = 0.125, trimPerEndInches = 0
       b.rem -= piece + kerf;
       b.cuts.push(piece);
     } else {
-      const stock = stocks.find((s) => s - trimTotal >= piece);
+      const stock = openStock(piece, stocks, trimTotal);
       boards.push({ stock, cuts: [piece], rem: stock - trimTotal - piece });
     }
   }
-
-  // Shrink each board to the shortest available stock length that still holds its assigned cuts.
   for (const b of boards) {
     const used = b.cuts.reduce((s, c) => s + c, 0) + Math.max(0, b.cuts.length - 1) * kerf + trimTotal;
     const tighter = stocks.find((s) => s >= used);
-    if (tighter && tighter < b.stock) {
-      b.stock = tighter;
-      b.rem = tighter - used;
-    }
+    if (tighter && tighter < b.stock) b.stock = tighter;
+    const rawRem = b.stock - used;
+    b.rem = rawRem > 0 ? Math.max(0, rawRem - kerf) : 0;
   }
-
   return {
     boards,
     totalStockTicks: boards.reduce((s, b) => s + b.stock, 0),
     totalOffcutTicks: boards.reduce((s, b) => s + b.rem, 0),
   };
+}
+
+export function optimize({ stockInches, kerfInches = 0.125, trimPerEndInches = 0, parts }) {
+  const kerf = toTicks(kerfInches);
+  const trimTotal = toTicks(trimPerEndInches) * 2;
+  const stocks = [...new Set(stockInches.map(toTicks))].sort((a, b) => a - b);
+  const maxUsable = Math.max(...stocks) - trimTotal;
+
+  const pieces = [];
+  for (const p of parts) {
+    const len = toTicks(p.length);
+    if (len <= 0 || len > maxUsable) {
+      throw new Error(`Part length ${p.length}" exceeds usable stock length (${fmtIn(maxUsable)})`);
+    }
+    for (let i = 0; i < p.qty; i++) pieces.push(len);
+  }
+  pieces.sort((a, b) => b - a);
+
+  // Compare shortest-open vs every candidate stock-open (then shrink each board), keeping least total linear stock.
+  const candidates = [
+    (piece, st, tr) => st.find((s) => s - tr >= piece),
+    ...stocks.map((target) => (piece, st, tr) => (target - tr >= piece ? target : st.find((s) => s - tr >= piece))),
+  ];
+  let best = null;
+  for (const openStock of candidates) {
+    const res = packWithStrategy(pieces, stocks, kerf, trimTotal, openStock);
+    if (!best || res.totalStockTicks < best.totalStockTicks || (res.totalStockTicks === best.totalStockTicks && res.boards.length < best.boards.length)) {
+      best = res;
+    }
+  }
+  return best;
 }
 
 const args = process.argv.slice(2);
